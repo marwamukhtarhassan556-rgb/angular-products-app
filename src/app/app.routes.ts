@@ -3,6 +3,8 @@ import { authGuard, noAuthGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
+  
+  // Auth routes (no guard needed, but redirect if already logged in)
   { 
     path: 'login', 
     loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent),
@@ -13,8 +15,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/signup/signup.component').then(m => m.SignupComponent),
     canActivate: [noAuthGuard]
   },
+  
+  // Protected routes with canActivateChild
   { 
-    path: '', 
+    path: '',
     canActivateChild: [authGuard],
     children: [
       { 
@@ -31,5 +35,7 @@ export const routes: Routes = [
       }
     ]
   },
+  
+  // Wildcard redirect
   { path: '**', redirectTo: '/login' }
 ];

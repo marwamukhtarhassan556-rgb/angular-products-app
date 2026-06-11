@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Product } from '../../../../core/interfaces/product.interface';
 import { TruncatePipe } from '../../../../shared/pipes/truncate.pipe';
@@ -9,54 +9,61 @@ import { BuyButtonComponent } from '../../../../shared/components/buy-button/buy
   selector: 'app-product-card',
   standalone: true,
   imports: [CommonModule, TruncatePipe, ImageZoomDirective, BuyButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="product-card" [class.out-of-stock]="product.stock === 0">
-      <div class="image-container">
-        <img 
-          [src]="product.thumbnail" 
-          [alt]="product.title"
-          appImageZoom
-          [zoomScale]="1.3">
-        <span *ngIf="product.stock === 0" class="out-of-stock-badge">
-          Out of Stock
-        </span>
-        <span *ngIf="product.discountPercentage > 0" class="discount-badge">
-          -{{ product.discountPercentage }}%
-        </span>
-      </div>
-      
-      <div class="card-content">
-        <h3 class="product-title">{{ product.title }}</h3>
-        <p class="product-brand">{{ product.brand }}</p>
-        <p class="product-description">
-          {{ showFullDesc ? product.description : (product.description | truncate : 3) }}
-          <button *ngIf="product.description.split(' ').length > 3" class="more-btn" (click)="showFullDesc = !showFullDesc">
-            {{ showFullDesc ? 'less' : 'more' }}
-          </button>
-        </p>
-        
-        <div class="price-row">
-          <span class="price">{{ product.price | currency }}</span>
-          <span class="stock" [class.low-stock]="product.stock < 5 && product.stock > 0">
-            📦 {{ product.stock === 0 ? 'Out of Stock' : product.stock + ' left' }}
+    @defer (on interaction) {
+      <div class="product-card" [class.out-of-stock]="product.stock === 0">
+        <div class="image-container">
+          <img 
+            [src]="product.thumbnail" 
+            [alt]="product.title"
+            appImageZoom
+            [zoomScale]="1.3">
+          <span *ngIf="product.stock === 0" class="out-of-stock-badge">
+            Out of Stock
+          </span>
+          <span *ngIf="product.discountPercentage > 0" class="discount-badge">
+            -{{ product.discountPercentage }}%
           </span>
         </div>
         
-        <div class="quantity-selector">
-          <button (click)="decrementQuantity()" [disabled]="quantity <= 1">-</button>
-          <span>{{ quantity }}</span>
-          <button (click)="incrementQuantity()" [disabled]="quantity >= product.stock && product.stock > 0">
-            +
-          </button>
+        <div class="card-content">
+          <h3 class="product-title">{{ product.title }}</h3>
+          <p class="product-brand">{{ product.brand }}</p>
+          <p class="product-description">
+            {{ showFullDesc ? product.description : (product.description | truncate : 3) }}
+            <button *ngIf="product.description.split(' ').length > 3" class="more-btn" (click)="showFullDesc = !showFullDesc">
+              {{ showFullDesc ? 'less' : 'more' }}
+            </button>
+          </p>
+          
+          <div class="price-row">
+            <span class="price">{{ product.price | currency }}</span>
+            <span class="stock" [class.low-stock]="product.stock < 5 && product.stock > 0">
+              📦 {{ product.stock === 0 ? 'Out of Stock' : product.stock + ' left' }}
+            </span>
+          </div>
+          
+          <div class="quantity-selector">
+            <button (click)="decrementQuantity()" [disabled]="quantity <= 1">-</button>
+            <span>{{ quantity }}</span>
+            <button (click)="incrementQuantity()" [disabled]="quantity >= product.stock && product.stock > 0">
+              +
+            </button>
+          </div>
+          
+          <app-buy-button 
+            [product]="product"
+            [quantity]="quantity"
+            (buy)="onBuy()">
+          </app-buy-button>
         </div>
-        
-        <app-buy-button 
-          [product]="product"
-          [quantity]="quantity"
-          (buy)="onBuy()">
-        </app-buy-button>
       </div>
-    </div>
+    } @placeholder {
+      <div class="card-placeholder">
+        <p>Click to load product details</p>
+      </div>
+    }
   `,
   styles: [`
     .product-card {
@@ -162,27 +169,37 @@ import { BuyButtonComponent } from '../../../../shared/components/buy-button/buy
       font-size: 12px;
       margin-left: 5px;
     }
+    .card-placeholder {
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 60px 20px;
+      text-align: center;
+      background: #f9f9f9;
+      color: #666;
+    }
   `]
 })
 export class ProductCardComponent {
   @Input() product!: Product;
+  @Input() quantity: number = 1;
   @Output() quantityChange = new EventEmitter<{ productId: number; quantity: number }>();
   @Output() buyEvent = new EventEmitter<{ product: Product; quantity: number }>();
   
-  quantity: number = 1;
   showFullDesc: boolean = false;
 
   incrementQuantity() {
     if (this.quantity < this.product.stock) {
-      this.quantity++;
-      this.quantityChange.emit({ productId: this.product.id, quantity: this.quantity });
+      const newQuantity = this.quantity + 1;
+      this.quantity = newQuantity;
+      this.quantityChange.emit({ productId: this.product.id, quantity: newQuantity });
     }
   }
 
   decrementQuantity() {
     if (this.quantity > 1) {
-      this.quantity--;
-      this.quantityChange.emit({ productId: this.product.id, quantity: this.quantity });
+      const newQuantity = this.quantity - 1;
+      this.quantity = newQuantity;
+      this.quantityChange.emit({ productId: this.product.id, quantity: newQuantity });
     }
   }
 

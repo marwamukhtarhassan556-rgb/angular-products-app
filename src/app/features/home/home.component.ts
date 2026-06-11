@@ -1,9 +1,8 @@
-import { Component, OnInit, effect, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product.service';
 import { CartService } from '../../core/services/cart.service';
-import { LoadingService } from '../../core/services/loading.service';
 import { Product } from '../../core/interfaces/product.interface';
 import { ProductCardComponent } from './components/product-card/product-card.component';
 import { DarkModeDirective } from '../../shared/directives/dark-mode.directive';
@@ -12,14 +11,9 @@ import { DarkModeDirective } from '../../shared/directives/dark-mode.directive';
   selector: 'app-home',
   standalone: true,
   imports: [CommonModule, FormsModule, ProductCardComponent, DarkModeDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="app-container" appDarkMode>
-      <!-- Loading Spinner -->
-      <div class="loading-overlay" *ngIf="isLoading">
-        <div class="spinner"></div>
-        <p>Loading products...</p>
-      </div>
-      
       <div class="sidebar">
         <h3>📌 Filters</h3>
         
@@ -195,66 +189,27 @@ import { DarkModeDirective } from '../../shared/directives/dark-mode.directive';
       font-size: 18px;
       color: #666;
     }
-    .loading-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.5);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 9999;
-      flex-direction: column;
-    }
-    .spinner {
-      width: 50px;
-      height: 50px;
-      border: 4px solid #f3f3f3;
-      border-top: 4px solid #667eea;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin-bottom: 15px;
-    }
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    .loading-overlay p {
-      color: white;
-      font-size: 16px;
-    }
   `]
 })
 export class HomeComponent implements OnInit {
-  @ViewChild(DarkModeDirective) darkModeDirective!: DarkModeDirective;
-  
   allProducts: Product[] = [];
   filteredProducts: Product[] = [];
   brands: string[] = [];
   selectedBrands: Set<string> = new Set();
   sortOption: string = '';
   stockFilter: string = 'all';
-  totalPrice: number = 0;
   showToast: boolean = false;
   toastMessage: string = '';
   isLoading: boolean = false;
 
   constructor(
     private productService: ProductService,
-    private cartService: CartService,
-    private loadingService: LoadingService
-  ) {
-    // Listen to loading changes
-    effect(() => {
-      this.isLoading = this.loadingService.loading();
-    });
-    
-    // Listen to total price changes
-    effect(() => {
-      this.totalPrice = this.cartService.totalPrice();
-    });
+    private cartService: CartService
+  ) {}
+
+  // Getter for total price - automatically updates when signal changes
+  get totalPrice(): number {
+    return this.cartService.totalPrice();
   }
 
   ngOnInit() {
@@ -262,18 +217,21 @@ export class HomeComponent implements OnInit {
   }
 
   loadProducts() {
+    this.isLoading = true;
     this.productService.getAllProducts().subscribe({
       next: (products) => {
         this.allProducts = products;
         this.filteredProducts = [...products];
         this.brands = [...new Set(products.map(p => p.brand))];
         this.applyFilters();
+        this.isLoading = false;
       },
       error: (error) => {
         console.error('Error loading products:', error);
         this.toastMessage = 'Error loading products!';
         this.showToast = true;
         setTimeout(() => { this.showToast = false; }, 3000);
+        this.isLoading = false;
       }
     });
   }
@@ -330,8 +288,13 @@ export class HomeComponent implements OnInit {
   }
 
   toggleTheme() {
-    if (this.darkModeDirective) {
-      this.darkModeDirective.toggleTheme();
+    const container = document.querySelector('.app-container');
+    if (container) {
+      if (document.body.classList.contains('dark-theme')) {
+        document.body.classList.remove('dark-theme');
+      } else {
+        document.body.classList.add('dark-theme');
+      }
     }
   }
 }
