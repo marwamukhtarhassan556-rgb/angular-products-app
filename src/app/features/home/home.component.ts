@@ -1,0 +1,265 @@
+import { Component, OnInit, effect } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ProductService } from '../../core/services/product.service';
+import { CartService } from '../../core/services/cart.service';
+import { Product } from '../../core/interfaces/product.interface';
+import { ProductCardComponent } from './components/product-card/product-card.component';
+import { DarkModeDirective } from '../../shared/directives/dark-mode.directive';
+
+@Component({
+  selector: 'app-home',
+  standalone: true,
+  imports: [CommonModule, FormsModule, ProductCardComponent, DarkModeDirective],
+  template: `
+    <div class="app-container" appDarkMode>
+      <div class="sidebar">
+        <h3>📌 Filters</h3>
+        
+        <div class="filter-section">
+          <h4>Brands</h4>
+          <label *ngFor="let brand of brands">
+            <input 
+              type="checkbox" 
+              [value]="brand"
+              (change)="onBrandFilterChange($event, brand)">
+            {{ brand }}
+          </label>
+        </div>
+        
+        <div class="filter-section">
+          <h4>Sort By</h4>
+          <select [(ngModel)]="sortOption" (change)="applyFilters()">
+            <option value="">None</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="stock-desc">Most Quantity</option>
+          </select>
+        </div>
+        
+        <div class="filter-section">
+          <h4>Stock Status</h4>
+          <select [(ngModel)]="stockFilter" (change)="applyFilters()">
+            <option value="all">All</option>
+            <option value="in-stock">In Stock Only</option>
+            <option value="out-of-stock">Out of Stock Only</option>
+          </select>
+        </div>
+        
+        <button class="clear-filters" (click)="clearFilters()">🗑️ Clear Filters</button>
+      </div>
+      
+      <div class="main-content">
+        <div class="header">
+          <h1>🛍️ Our Products</h1>
+          <div class="theme-toggle">
+            <button (click)="toggleTheme()">🌓 Dark/Light</button>
+          </div>
+          <div class="total-price">
+            🛒 Total: {{ totalPrice | currency }}
+          </div>
+        </div>
+        
+        <div class="products-grid">
+          <app-product-card
+            *ngFor="let product of filteredProducts"
+            [product]="product"
+            (quantityChange)="onQuantityChange($event)"
+            (buyEvent)="onBuy($event)">
+          </app-product-card>
+        </div>
+      </div>
+    </div>
+  `,
+  styles: [`
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 260px;
+      padding: 20px;
+      background: #f5f5f5;
+      border-right: 1px solid #ddd;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .filter-section {
+      margin-bottom: 25px;
+    }
+    .filter-section h4 {
+      margin-bottom: 10px;
+      color: #667eea;
+    }
+    .filter-section label {
+      display: block;
+      margin: 8px 0;
+      cursor: pointer;
+    }
+    .filter-section select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      background: white;
+    }
+    .main-content {
+      flex: 1;
+      padding: 20px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 25px;
+    }
+    .total-price {
+      font-size: 22px;
+      font-weight: bold;
+      color: #667eea;
+      background: rgba(102, 126, 234, 0.1);
+      padding: 8px 16px;
+      border-radius: 30px;
+    }
+    .clear-filters {
+      width: 100%;
+      padding: 10px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    .clear-filters:hover {
+      background: #5a67d8;
+    }
+    .theme-toggle button {
+      padding: 8px 20px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .theme-toggle button:hover {
+      background: #5a67d8;
+    }
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #4caf50;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      z-index: 1000;
+      opacity: 0;
+      transform: translateX(100%);
+      transition: all 0.3s ease;
+      font-weight: bold;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  `]
+})
+export class HomeComponent implements OnInit {
+  allProducts: Product[] = [];
+  filteredProducts: Product[] = [];
+  brands: string[] = [];
+  selectedBrands: Set<string> = new Set();
+  sortOption: string = '';
+  stockFilter: string = 'all';
+  totalPrice: number = 0;
+
+  constructor(
+    private productService: ProductService,
+    private cartService: CartService
+  ) {
+    // Listen to total price changes
+    effect(() => {
+      this.totalPrice = this.cartService.totalPrice();
+    });
+  }
+
+  ngOnInit() {
+    this.allProducts = this.productService.getAllProducts();
+    this.filteredProducts = [...this.allProducts];
+    this.brands = this.productService.getBrands();
+  }
+
+  onBrandFilterChange(event: any, brand: string) {
+    if (event.target.checked) {
+      this.selectedBrands.add(brand);
+    } else {
+      this.selectedBrands.delete(brand);
+    }
+    this.applyFilters();
+  }
+
+  applyFilters() {
+    let result = [...this.allProducts];
+    
+    // Brand filter
+    if (this.selectedBrands.size > 0) {
+      result = result.filter(p => this.selectedBrands.has(p.brand));
+    }
+    
+    // Stock filter
+    if (this.stockFilter === 'in-stock') {
+      result = result.filter(p => p.stock > 0);
+    } else if (this.stockFilter === 'out-of-stock') {
+      result = result.filter(p => p.stock === 0);
+    }
+    
+    // Sorting
+    if (this.sortOption === 'price-asc') {
+      result.sort((a, b) => a.price - b.price);
+    } else if (this.sortOption === 'price-desc') {
+      result.sort((a, b) => b.price - a.price);
+    } else if (this.sortOption === 'stock-desc') {
+      result.sort((a, b) => b.stock - a.stock);
+    }
+    
+    this.filteredProducts = result;
+  }
+
+  clearFilters() {
+    this.selectedBrands.clear();
+    this.sortOption = '';
+    this.stockFilter = 'all';
+    this.applyFilters();
+  }
+
+  onQuantityChange(event: { productId: number; quantity: number }) {
+    this.cartService.updateQuantity(event.productId, event.quantity);
+  }
+
+  onBuy(event: { product: Product; quantity: number }) {
+    this.cartService.addToCart(event.product, event.quantity);
+  }
+
+  toggleTheme() {
+    const directive = document.querySelector('[appDarkMode]') as any;
+    if (directive && directive.__ngContext__) {
+      const darkModeInstance = directive.__ngContext__[directive.__ngContext__.length - 1];
+      if (darkModeInstance && darkModeInstance.toggleTheme) {
+        darkModeInstance.toggleTheme();
+      }
+    }
+  }
+}

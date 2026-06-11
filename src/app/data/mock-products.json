@@ -1,0 +1,64 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "title": "iPhone 14 Pro",
+      "description": "The iPhone 14 Pro features a 6.1-inch Super Retina XDR display, A16 Bionic chip, 48MP main camera with second-generation sensor-shift optical image stabilization, and up to 29 hours of video playback.",
+      "price": 999,
+      "discountPercentage": 10,
+      "rating": 4.8,
+      "stock": 15,
+      "brand": "Apple",
+      "category": "smartphones",
+      "thumbnail": "https://picsum.photos/id/0/300/200"
+    },
+    {
+      "id": 2,
+      "title": "Samsung Galaxy S23 Ultra",
+      "description": "The Samsung Galaxy S23 Ultra features a 6.8-inch Dynamic AMOLED 2X display, Snapdragon 8 Gen 2 processor, 200MP main camera, and built-in S Pen.",
+      "price": 1199,
+      "discountPercentage": 5,
+      "rating": 4.7,
+      "stock": 8,
+      "brand": "Samsung",
+      "category": "smartphones",
+      "thumbnail": "https://picsum.photos/id/1/300/200"
+    },
+    {
+      "id": 3,
+      "title": "MacBook Pro 14",
+      "description": "The MacBook Pro 14 features Apple's M2 Pro chip, 16GB RAM, 512GB SSD, Liquid Retina XDR display, and up to 18 hours of battery life.",
+      "price": 1999,
+      "discountPercentage": 0,
+      "rating": 4.9,
+      "stock": 0,
+      "brand": "Apple",
+      "category": "laptops",
+      "thumbnail": "https://picsum.photos/id/100/300/200"
+    },
+    {
+      "id": 4,
+      "title": "Sony WH-1000XM5",
+      "description": "Industry-leading noise canceling headphones with exceptional sound quality, 30-hour battery life, and advanced noise-canceling technology.",
+      "price": 399,
+      "discountPercentage": 15,
+      "rating": 4.8,
+      "stock": 25,
+      "brand": "Sony",
+      "category": "headphones",
+      "thumbnail": "https://picsum.photos/id/20/300/200"
+    },
+    {
+      "id": 5,
+      "title": "Dyson V15 Detect",
+      "description": "The Dyson V15 Detect cordless vacuum features a laser that reveals microscopic dust, automatically adapts suction power, and displays exactly what's been cleaned.",
+      "price": 749,
+      "discountPercentage": 0,
+      "rating": 4.6,
+      "stock": 3,
+      "brand": "Dyson",
+      "category": "vacuum",
+      "thumbnail": "https://picsum.photos/id/123/300/200"
+    }
+  ]
+}
