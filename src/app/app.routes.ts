@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, noAuthGuard } from './core/guards/auth.guard';
 
-
 export const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { 
@@ -15,22 +14,20 @@ export const routes: Routes = [
     canActivate: [noAuthGuard]
   },
   { 
-    path: 'home', 
-    loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'products',
+    path: '', 
+    canActivateChild: [authGuard],
     children: [
-      {
-        path: 'add',
-        loadComponent: () => import('./features/products/add-product/add-product.component').then(m => m.AddProductComponent),
-        canActivate: [authGuard]
+      { 
+        path: 'home', 
+        loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent)
       },
-      {
-        path: 'edit/:id',
-        loadComponent: () => import('./features/products/edit-product/edit-product.component').then(m => m.EditProductComponent),
-        canActivate: [authGuard]
+      { 
+        path: 'products/add', 
+        loadComponent: () => import('./features/products/add-product/add-product.component').then(m => m.AddProductComponent)
+      },
+      { 
+        path: 'products/edit/:id', 
+        loadComponent: () => import('./features/products/edit-product/edit-product.component').then(m => m.EditProductComponent)
       }
     ]
   },

@@ -1,0 +1,36 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "title": "iPhone 14 Pro",
+      "description": "The iPhone 14 Pro features a 6.1-inch Super Retina XDR display, A16 Bionic chip, 48MP main camera",
+      "price": 999,
+      "discountPercentage": 10,
+      "rating": 4.8,
+      "stock": 15,
+      "brand": "Apple",
+      "category": "smartphones",
+      "thumbnail": "https://picsum.photos/id/0/300/200"
+    },
+    {
+      "id": 2,
+      "title": "Samsung Galaxy S23 Ultra",
+      "description": "Premium Android smartphone with 200MP camera, Snapdragon 8 Gen 2",
+      "price": 1199,
+      "discountPercentage": 5,
+      "rating": 4.7,
+      "stock": 8,
+      "brand": "Samsung",
+      "category": "smartphones",
+      "thumbnail": "https://picsum.photos/id/1/300/200"
+    }
+  ],
+  "users": [
+  {
+    "id": 1,
+    "name": "Marwa Hassan",
+    "email": "marwa@example.com",
+    "password": "Marwa@2024"
+  }
+]
+}

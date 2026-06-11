@@ -50,6 +50,10 @@ import { AuthService } from '../../../core/services/auth.service';
             {{ errorMessage }}
           </div>
           
+          <div class="success-message" *ngIf="successMessage">
+            {{ successMessage }}
+          </div>
+          
           <button type="submit" [disabled]="loginForm.invalid" class="btn-submit">
             Login
           </button>
@@ -118,6 +122,14 @@ import { AuthService } from '../../../core/services/auth.service';
       margin-bottom: 20px;
       text-align: center;
     }
+    .success-message {
+      background: #e8f5e9;
+      color: #4caf50;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
     .btn-submit {
       width: 100%;
       padding: 12px;
@@ -151,6 +163,7 @@ export class LoginComponent {
   email: string = '';
   password: string = '';
   errorMessage: string = '';
+  successMessage: string = '';
 
   constructor(
     private authService: AuthService,
@@ -158,10 +171,24 @@ export class LoginComponent {
   ) {}
 
   onSubmit() {
-    if (this.authService.login(this.email, this.password)) {
-      this.router.navigate(['/home']);
-    } else {
-      this.errorMessage = 'Invalid email or password';
-    }
+    console.log('Login attempt with:', this.email, this.password);
+    
+    this.authService.login(this.email, this.password).subscribe({
+      next: (result) => {
+        console.log('Login result:', result);
+        if (result) {
+          this.successMessage = 'Login successful! Redirecting...';
+          setTimeout(() => {
+            this.router.navigate(['/home']);
+          }, 1000);
+        } else {
+          this.errorMessage = 'Invalid email or password';
+        }
+      },
+      error: (err) => {
+        console.error('Login error:', err);
+        this.errorMessage = 'An error occurred. Please try again.';
+      }
+    });
   }
 }

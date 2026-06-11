@@ -14,7 +14,11 @@ import { Product } from '../../../core/interfaces/product.interface';
       <div class="form-card">
         <h2>✏️ Edit Product</h2>
         
-        <form #productForm="ngForm" (ngSubmit)="onSubmit()" *ngIf="product">
+        <div *ngIf="isLoading" class="loading">
+          Loading product...
+        </div>
+        
+        <form #productForm="ngForm" (ngSubmit)="onSubmit()" *ngIf="!isLoading && product">
           <div class="form-row">
             <div class="form-group">
               <label>Title *</label>
@@ -150,10 +154,6 @@ import { Product } from '../../../core/interfaces/product.interface';
             </button>
           </div>
         </form>
-        
-        <div *ngIf="!product" class="loading">
-          Loading product...
-        </div>
       </div>
     </div>
   `,
@@ -200,14 +200,10 @@ import { Product } from '../../../core/interfaces/product.interface';
       border: 1px solid #ddd;
       border-radius: 8px;
       font-size: 16px;
-      transition: border-color 0.3s;
     }
     .form-control:focus {
       outline: none;
       border-color: #667eea;
-    }
-    textarea.form-control {
-      resize: vertical;
     }
     .form-control.ng-invalid.ng-touched {
       border-color: #ff4444;
@@ -232,7 +228,6 @@ import { Product } from '../../../core/interfaces/product.interface';
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
-      transition: transform 0.2s;
     }
     .btn-submit:hover:not(:disabled) {
       transform: translateY(-2px);
@@ -250,8 +245,6 @@ import { Product } from '../../../core/interfaces/product.interface';
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
-      transition: background 0.2s;
-      text-decoration: none;
     }
     .btn-cancel:hover {
       background: #5a6268;
@@ -267,6 +260,7 @@ import { Product } from '../../../core/interfaces/product.interface';
 export class EditProductComponent implements OnInit {
   product: Product | null = null;
   productId: number = 0;
+  isLoading: boolean = true;
 
   constructor(
     private productService: ProductService,
@@ -276,19 +270,28 @@ export class EditProductComponent implements OnInit {
 
   ngOnInit() {
     this.productId = Number(this.route.snapshot.paramMap.get('id'));
-    const found = this.productService.getProductById(this.productId);
-    if (found) {
-      this.product = { ...found };
-    } else {
-      this.router.navigate(['/home']);
-    }
+    this.productService.getProductById(this.productId).subscribe({
+      next: (product) => {
+        this.product = product;
+        this.isLoading = false;
+      },
+      error: () => {
+        this.router.navigate(['/home']);
+      }
+    });
   }
 
   onSubmit() {
     if (this.product) {
       const { id, ...productWithoutId } = this.product;
-      this.productService.updateProduct(this.productId, productWithoutId);
-      this.router.navigate(['/home']);
+      this.productService.updateProduct(this.productId, productWithoutId).subscribe({
+        next: () => {
+          this.router.navigate(['/home']);
+        },
+        error: (err) => {
+          console.error('Error updating product:', err);
+        }
+      });
     }
   }
 }

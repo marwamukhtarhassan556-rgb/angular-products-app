@@ -1,46 +1,35 @@
 import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { Product } from '../interfaces/product.interface';
-import mockData from '../../data/mock-products.json';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProductService {
-  private productsSignal = signal<Product[]>(mockData.products);
-  
-  // Readonly signal for components
+  private apiUrl = 'http://localhost:3000/products';
+  private productsSignal = signal<Product[]>([]);
   products = this.productsSignal.asReadonly();
 
-  getAllProducts(): Product[] {
-    return this.productsSignal();
+  constructor(private http: HttpClient) {}
+
+  getAllProducts(): Observable<Product[]> {
+    return this.http.get<Product[]>(this.apiUrl);
   }
 
-  getProductById(id: number): Product | undefined {
-    return this.productsSignal().find(p => p.id === id);
+  getProductById(id: number): Observable<Product> {
+    return this.http.get<Product>(`${this.apiUrl}/${id}`);
   }
 
-  getBrands(): string[] {
-    return [...new Set(this.productsSignal().map(p => p.brand))];
+  addProduct(product: Omit<Product, 'id'>): Observable<Product> {
+    return this.http.post<Product>(this.apiUrl, product);
   }
 
-  // Create
-  addProduct(product: Omit<Product, 'id'>): void {
-    const newProduct: Product = {
-      ...product,
-      id: Date.now()
-    };
-    this.productsSignal.update(products => [...products, newProduct]);
+  updateProduct(id: number, product: Omit<Product, 'id'>): Observable<Product> {
+    return this.http.put<Product>(`${this.apiUrl}/${id}`, product);
   }
 
-  // Update
-  updateProduct(id: number, updatedProduct: Omit<Product, 'id'>): void {
-    this.productsSignal.update(products => 
-      products.map(p => p.id === id ? { ...updatedProduct, id } : p)
-    );
-  }
-
-  // Delete
-  deleteProduct(id: number): void {
-    this.productsSignal.update(products => products.filter(p => p.id !== id));
+  deleteProduct(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }
