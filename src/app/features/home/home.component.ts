@@ -1,4 +1,4 @@
-import { Component, OnInit, effect } from '@angular/core';
+import { Component, OnInit, effect, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product.service';
@@ -60,7 +60,15 @@ import { DarkModeDirective } from '../../shared/directives/dark-mode.directive';
           </div>
         </div>
         
-        <div class="products-grid">
+        <div class="toast" *ngIf="showToast" [class.show]="showToast">
+          ✅ {{ toastMessage }}
+        </div>
+        
+        <div *ngIf="filteredProducts.length === 0" class="no-products">
+          No products available.
+        </div>
+        
+        <div class="products-grid" *ngIf="filteredProducts.length > 0">
           <app-product-card
             *ngFor="let product of filteredProducts"
             [product]="product"
@@ -156,7 +164,6 @@ import { DarkModeDirective } from '../../shared/directives/dark-mode.directive';
     .theme-toggle button:hover {
       background: #5a67d8;
     }
-    /* Toast Notification */
     .toast {
       position: fixed;
       top: 20px;
@@ -175,9 +182,17 @@ import { DarkModeDirective } from '../../shared/directives/dark-mode.directive';
       opacity: 1;
       transform: translateX(0);
     }
+    .no-products {
+      text-align: center;
+      padding: 50px;
+      font-size: 18px;
+      color: #666;
+    }
   `]
 })
 export class HomeComponent implements OnInit {
+  @ViewChild(DarkModeDirective) darkModeDirective!: DarkModeDirective;
+  
   allProducts: Product[] = [];
   filteredProducts: Product[] = [];
   brands: string[] = [];
@@ -185,11 +200,20 @@ export class HomeComponent implements OnInit {
   sortOption: string = '';
   stockFilter: string = 'all';
   totalPrice: number = 0;
+  showToast: boolean = false;
+  toastMessage: string = '';
 
   constructor(
     private productService: ProductService,
     private cartService: CartService
   ) {
+    // Listen to product changes
+    effect(() => {
+      this.allProducts = this.productService.products();
+      this.applyFilters();
+      this.brands = this.productService.getBrands();
+    });
+    
     // Listen to total price changes
     effect(() => {
       this.totalPrice = this.cartService.totalPrice();
@@ -251,15 +275,20 @@ export class HomeComponent implements OnInit {
 
   onBuy(event: { product: Product; quantity: number }) {
     this.cartService.addToCart(event.product, event.quantity);
+    this.showToastMessage(`Added ${event.quantity} × ${event.product.title} to cart!`);
+  }
+
+  showToastMessage(message: string) {
+    this.toastMessage = message;
+    this.showToast = true;
+    setTimeout(() => {
+      this.showToast = false;
+    }, 2000);
   }
 
   toggleTheme() {
-    const directive = document.querySelector('[appDarkMode]') as any;
-    if (directive && directive.__ngContext__) {
-      const darkModeInstance = directive.__ngContext__[directive.__ngContext__.length - 1];
-      if (darkModeInstance && darkModeInstance.toggleTheme) {
-        darkModeInstance.toggleTheme();
-      }
+    if (this.darkModeDirective) {
+      this.darkModeDirective.toggleTheme();
     }
   }
 }

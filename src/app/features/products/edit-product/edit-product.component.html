@@ -1,1 +1,37 @@
-<p>edit-product works!</p>
+<div class="edit-product-card">
+	<h2>Edit Product</h2>
+	<form #f="ngForm" (ngSubmit)="onSubmit(f)">
+		<label>Title
+			<input name="title" [(ngModel)]="model.title" required />
+		</label>
+
+		<label>Description
+			<textarea name="description" [(ngModel)]="model.description"></textarea>
+		</label>
+
+		<label>Price
+			<input type="number" name="price" [(ngModel)]="model.price" required />
+		</label>
+
+		<label>Stock
+			<input type="number" name="stock" [(ngModel)]="model.stock" required />
+		</label>
+
+		<label>Brand
+			<input name="brand" [(ngModel)]="model.brand" />
+		</label>
+
+		<label>Category
+			<input name="category" [(ngModel)]="model.category" />
+		</label>
+
+		<label>Thumbnail URL
+			<input name="thumbnail" [(ngModel)]="model.thumbnail" />
+		</label>
+
+		<div class="form-actions">
+			<button type="submit">Save</button>
+			<button type="button" (click)="onCancel()">Cancel</button>
+		</div>
+	</form>
+</div>

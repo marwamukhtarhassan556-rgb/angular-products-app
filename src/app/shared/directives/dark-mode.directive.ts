@@ -1,4 +1,4 @@
-import { Directive, HostBinding, Renderer2, OnInit, Inject } from '@angular/core';
+import { Directive, HostBinding, Renderer2, OnInit, Inject, ElementRef } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 
 @Directive({
@@ -8,13 +8,14 @@ import { DOCUMENT } from '@angular/common';
 export class DarkModeDirective implements OnInit {
   private isDark = false;
   
-  @HostBinding('class.dark-theme') get darkTheme() {
+  @HostBinding('class.dark-mode') get darkModeClass() {
     return this.isDark;
   }
 
   constructor(
     private renderer: Renderer2,
-    @Inject(DOCUMENT) private document: Document
+    @Inject(DOCUMENT) private document: Document,
+    private el: ElementRef
   ) {}
 
   ngOnInit() {
@@ -33,9 +34,11 @@ export class DarkModeDirective implements OnInit {
 
   private applyTheme() {
     if (this.isDark) {
-      this.renderer.addClass(this.document.body, 'dark-mode');
+      this.renderer.addClass(this.document.body, 'dark-theme');
+      this.renderer.addClass(this.el.nativeElement, 'dark-theme');
     } else {
-      this.renderer.removeClass(this.document.body, 'dark-mode');
+      this.renderer.removeClass(this.document.body, 'dark-theme');
+      this.renderer.removeClass(this.el.nativeElement, 'dark-theme');
     }
   }
 }

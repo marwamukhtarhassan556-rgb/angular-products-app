@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { Product } from '../interfaces/product.interface';
 import mockData from '../../data/mock-products.json';
 
@@ -6,17 +6,41 @@ import mockData from '../../data/mock-products.json';
   providedIn: 'root'
 })
 export class ProductService {
-  private products: Product[] = mockData.products;
+  private productsSignal = signal<Product[]>(mockData.products);
+  
+  // Readonly signal for components
+  products = this.productsSignal.asReadonly();
 
   getAllProducts(): Product[] {
-    return this.products;
+    return this.productsSignal();
   }
 
   getProductById(id: number): Product | undefined {
-    return this.products.find(p => p.id === id);
+    return this.productsSignal().find(p => p.id === id);
   }
 
   getBrands(): string[] {
-    return [...new Set(this.products.map(p => p.brand))];
+    return [...new Set(this.productsSignal().map(p => p.brand))];
+  }
+
+  // Create
+  addProduct(product: Omit<Product, 'id'>): void {
+    const newProduct: Product = {
+      ...product,
+      id: Date.now()
+    };
+    this.productsSignal.update(products => [...products, newProduct]);
+  }
+
+  // Update
+  updateProduct(id: number, updatedProduct: Omit<Product, 'id'>): void {
+    this.productsSignal.update(products => 
+      products.map(p => p.id === id ? { ...updatedProduct, id } : p)
+    );
+  }
+
+  // Delete
+  deleteProduct(id: number): void {
+    this.productsSignal.update(products => products.filter(p => p.id !== id));
   }
 }

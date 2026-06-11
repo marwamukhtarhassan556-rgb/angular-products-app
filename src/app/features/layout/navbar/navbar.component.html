@@ -1,1 +1,24 @@
-<p>navbar works!</p>
+<nav class="navbar">
+  <div class="brand">Products</div>
+
+  <ul class="nav-links" *ngIf="authService.isLoggedIn(); else guestLinks">
+    <li><a routerLink="/home">Home</a></li>
+    <li><a routerLink="/products/add">Add Product</a></li>
+  </ul>
+
+  <ng-template #guestLinks>
+    <ul class="nav-links">
+      <li><a routerLink="/login">Login</a></li>
+      <li><a routerLink="/signup">Signup</a></li>
+    </ul>
+  </ng-template>
+
+  <div class="actions">
+    <button *ngIf="authService.isLoggedIn(); else loginButton" (click)="logout()">
+      Logout
+    </button>
+    <ng-template #loginButton>
+      <button routerLink="/login">Login</button>
+    </ng-template>
+  </div>
+</nav>
